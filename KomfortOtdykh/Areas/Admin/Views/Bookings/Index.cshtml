@@ -1,0 +1,53 @@
+@model BookingListViewModel
+<div class="page-head">
+    <div>
+        <p class="kicker">Брони</p>
+        <h1>Заявки</h1>
+        <p class="hint">Отменённая заявка места не держит. Сумма фиксируется в момент создания и не прыгает, если потом изменить цену тура.</p>
+    </div>
+    <a class="button" asp-action="Create">Новая заявка</a>
+</div>
+<div class="chips">
+    <a class="@(Model.Status is null ? "is-current" : "")" asp-action="Index">Все</a>
+    @foreach (BookingStatus status in Enum.GetValues<BookingStatus>())
+    {
+        <a class="@(Model.Status == status ? "is-current" : "")" asp-action="Index" asp-route-status="@status">@Format.StatusLabel(status)</a>
+    }
+</div>
+@if (Model.Bookings.Count == 0)
+{
+    <div class="empty">Таких заявок нет.</div>
+}
+else
+{
+    <div class="table-wrap">
+        <table class="grid">
+            <thead>
+                <tr><th>№</th><th>Клиент</th><th>Тур</th><th>Сумма</th><th>Статус</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var booking in Model.Bookings)
+                {
+                    <tr>
+                        <td>@booking.Id</td>
+                        <td>@booking.ClientName<br /><span class="muted">@booking.ClientPhone</span></td>
+                        <td>@booking.TourTitle<br /><span class="muted">@Format.Count(booking.Persons, "человек", "человека", "человек") · @Format.Day(booking.StartDate)</span></td>
+                        <td>
+                            @Format.Money(booking.TotalPrice)
+                            @if (booking.Status != BookingStatus.Cancelled && booking.Debt > 0)
+                            {
+                                <br /><span class="pill pill-warn">долг @Format.Money(booking.Debt)</span>
+                            }
+                            else if (booking.Status != BookingStatus.Cancelled && booking.Debt < 0)
+                            {
+                                <br /><span class="pill pill-new">переплата @Format.Money(-booking.Debt)</span>
+                            }
+                        </td>
+                        <td><span class="@Format.StatusClass(booking.Status)">@Format.StatusLabel(booking.Status)</span></td>
+                        <td><a asp-action="Edit" asp-route-id="@booking.Id">Открыть</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

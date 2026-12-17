@@ -1,0 +1,37 @@
+@model IReadOnlyList<TourResponse>
+<div class="page-head">
+    <div>
+        <p class="kicker">Каталог</p>
+        <h1>Туры</h1>
+        <p class="hint">Скрытый тур не виден на сайте, но заявку по нему офис завести может. Места считаются без отменённых заявок.</p>
+    </div>
+    <a class="button" asp-action="Create">Добавить</a>
+</div>
+<div class="table-wrap">
+    <table class="grid">
+        <thead>
+            <tr><th>Тур</th><th>Даты</th><th>Цена</th><th>Места</th><th>Сайт</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var tour in Model)
+            {
+                <tr>
+                    <td>@tour.Title<br /><span class="muted">@tour.CountryName, @tour.City</span></td>
+                    <td>@Format.Range(tour.StartDate, tour.EndDate)</td>
+                    <td>@Format.Money(tour.Price)</td>
+                    <td>@tour.SeatsLeft из @tour.SeatsTotal</td>
+                    <td>@(tour.IsPublished ? "показан" : "скрыт")</td>
+                    <td class="row-actions">
+                        <a asp-action="Edit" asp-route-id="@tour.Id">Изменить</a>
+                        @if (tour.SeatsTaken == 0)
+                        {
+                            <form method="post" asp-action="Delete" asp-route-id="@tour.Id" onsubmit="return confirm('Удалить тур?')">
+                                <button class="button danger small" type="submit">Удалить</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

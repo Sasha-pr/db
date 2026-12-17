@@ -1,0 +1,15 @@
+@model TourResponse
+<a class="tour-card" asp-controller="Tours" asp-action="Details" asp-route-id="@Model.Id">
+    <span class="tour-band" style="--accent:@Format.Accent(Model.CountryCode)">
+        <span>@Model.CountryName</span>
+        <span>@Model.City</span>
+    </span>
+    <span class="tour-body">
+        <span class="tour-title">@Model.Title</span>
+        <span class="tour-meta">@Format.Range(Model.StartDate, Model.EndDate) · @Format.Nights(Model.StartDate, Model.EndDate)</span>
+        <span class="tour-foot">
+            <span class="price">@Format.Money(Model.Price)</span>
+            <span class="@(Model.SeatsLeft <= 3 ? "pill pill-warn" : "muted")">@Format.SeatsLeft(Model.SeatsLeft)</span>
+        </span>
+    </span>
+</a>

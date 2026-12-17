@@ -1,0 +1,53 @@
+@model ClientInput
+<div class="page-head">
+    <div>
+        <p class="kicker">Клиент</p>
+        <h1>@ViewData["Heading"]</h1>
+    </div>
+    <a asp-action="Index">К списку</a>
+</div>
+<form class="form" method="post" style="max-width: 640px;">
+    <div asp-validation-summary="ModelOnly" class="alert alert-error" role="alert"></div>
+    <label>
+        Имя и фамилия
+        <input asp-for="FullName" />
+        <span asp-validation-for="FullName"></span>
+    </label>
+    <div class="two">
+        <label>
+            Телефон
+            <input asp-for="Phone" />
+            <span asp-validation-for="Phone"></span>
+        </label>
+        <label>
+            Почта
+            <input asp-for="Email" />
+            <span asp-validation-for="Email"></span>
+        </label>
+    </div>
+    <div class="two">
+        <label>
+            Паспорт
+            <input asp-for="PassportNumber" />
+            <span asp-validation-for="PassportNumber"></span>
+        </label>
+        <label>
+            Дата рождения
+            <input asp-for="BirthDate" type="date" />
+            <span asp-validation-for="BirthDate"></span>
+        </label>
+    </div>
+    <div class="form-actions">
+        <button class="button" type="submit">Сохранить</button>
+        <a asp-action="Index">Отмена</a>
+    </div>
+</form>
+@{
+    var id = ViewContext.RouteData.Values["id"]?.ToString();
+}
+@if (!string.IsNullOrEmpty(id))
+{
+    <form method="post" asp-action="Delete" asp-route-id="@id" onsubmit="return confirm('Удалить клиента?')" style="margin-top: 16px;">
+        <button class="button danger" type="submit">Удалить</button>
+    </form>
+}

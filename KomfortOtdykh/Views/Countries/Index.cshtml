@@ -1,0 +1,22 @@
+@model IReadOnlyList<CountryResponse>
+<p class="kicker">Куда ездим</p>
+<h1>Страны</h1>
+<p class="lede">Каждый тур привязан к стране. Если направления ещё нет в списке, офис заводит его до того, как появится поездка.</p>
+<div class="country-grid">
+    @foreach (var country in Model)
+    {
+        <article class="country-card">
+            <p class="code">@country.Code</p>
+            <h2>@country.Name</h2>
+            <p>@country.Description</p>
+            @if (country.OpenTourCount == 0)
+            {
+                <span class="muted">Сейчас нет открытых туров</span>
+            }
+            else
+            {
+                <a asp-controller="Tours" asp-action="Index" asp-route-country="@country.Code">@Format.ToursWord(country.OpenTourCount) в наборе</a>
+            }
+        </article>
+    }
+</div>

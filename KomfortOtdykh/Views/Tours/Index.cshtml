@@ -1,0 +1,24 @@
+@model TourListViewModel
+<p class="kicker">Открытый набор</p>
+<h1>@(string.IsNullOrEmpty(Model.CountryName) ? "Туры" : Model.CountryName)</h1>
+<p class="lede">Цена указана за одного человека. Свободные места считаются по заявкам, которые не отменены.</p>
+<div class="chips">
+    <a class="@(string.IsNullOrEmpty(Model.CountryName) ? "is-current" : "")" asp-action="Index">Все</a>
+    @foreach (var country in Model.Countries)
+    {
+        <a class="@(country.Code == Model.CountryCode ? "is-current" : "")" asp-action="Index" asp-route-country="@country.Code">@country.Name</a>
+    }
+</div>
+@if (Model.Tours.Count == 0)
+{
+    <div class="empty">В этом разделе сейчас нет туров с открытым набором.</div>
+}
+else
+{
+    <div class="cards">
+        @foreach (var tour in Model.Tours)
+        {
+            <partial name="_TourCard" model="tour" />
+        }
+    </div>
+}

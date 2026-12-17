@@ -1,0 +1,21 @@
+@model LoginInput
+<div class="login-wrap">
+    <form class="login-card stack" method="post">
+        <p class="kicker">Сотрудникам</p>
+        <h1>Вход в кабинет</h1>
+        <p class="muted">Здесь страны, клиенты, туры, заявки и оплаты. Гостевой сайт для этого не нужен.</p>
+        <div asp-validation-summary="ModelOnly" class="alert alert-error" role="alert"></div>
+        <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+        <label>
+            Логин
+            <input asp-for="Login" autocomplete="username" />
+            <span asp-validation-for="Login"></span>
+        </label>
+        <label>
+            Пароль
+            <input asp-for="Password" type="password" autocomplete="current-password" />
+            <span asp-validation-for="Password"></span>
+        </label>
+        <button class="button" type="submit">Войти</button>
+    </form>
+</div>

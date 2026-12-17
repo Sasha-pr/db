@@ -1,0 +1,54 @@
+@{
+    string Current(string controller, string? action = null)
+    {
+        var route = ViewContext.RouteData.Values;
+        var sameController = string.Equals(route["controller"]?.ToString(), controller, StringComparison.OrdinalIgnoreCase);
+        var sameAction = action is null || string.Equals(route["action"]?.ToString(), action, StringComparison.OrdinalIgnoreCase);
+        var publicPage = route["area"] is null;
+        return sameController && sameAction && publicPage ? "is-current" : "";
+    }
+}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] — КомфортОтдых</title>
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-inner">
+            <a class="brand" asp-controller="Home" asp-action="Index">
+                <span class="mark" aria-hidden="true"></span>
+                <span>КомфортОтдых</span>
+            </a>
+            <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-label="Меню">Меню</button>
+            <nav class="site-nav" data-nav>
+                <a class="@Current("Tours")" asp-controller="Tours" asp-action="Index">Туры</a>
+                <a class="@Current("Countries")" asp-controller="Countries" asp-action="Index">Страны</a>
+                <a class="@Current("Home", "About")" asp-controller="Home" asp-action="About">О компании</a>
+                <a class="nav-quiet" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Сотрудникам</a>
+            </nav>
+        </div>
+    </header>
+    <main class="page">
+        @RenderBody()
+    </main>
+    <footer class="site-footer">
+        <div class="wrap">
+            <div>
+                <strong>КомфортОтдых</strong>
+                <p>Страны, туры и заявки — в одной системе, без таблиц в почте.</p>
+            </div>
+            <div>
+                <p>Офис · Пн–Пт, 10:00–19:00</p>
+                <p><a href="tel:+74951234567">+7 495 123-45-67</a></p>
+                <p><a href="mailto:hello@komfort-otdyh.local">hello@komfort-otdyh.local</a></p>
+            </div>
+        </div>
+    </footer>
+    <script src="~/js/site.js"></script>
+</body>
+</html>

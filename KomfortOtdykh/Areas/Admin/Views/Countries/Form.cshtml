@@ -1,0 +1,39 @@
+@model CountryInput
+<div class="page-head">
+    <div>
+        <p class="kicker">Страна</p>
+        <h1>@ViewData["Heading"]</h1>
+    </div>
+    <a asp-action="Index">К списку</a>
+</div>
+<form class="form" method="post" style="max-width: 640px;">
+    <div asp-validation-summary="ModelOnly" class="alert alert-error" role="alert"></div>
+    <label>
+        Название
+        <input asp-for="Name" />
+        <span asp-validation-for="Name"></span>
+    </label>
+    <label>
+        Код, 2 латинские буквы
+        <input asp-for="Code" maxlength="2" placeholder="TR" />
+        <span asp-validation-for="Code"></span>
+    </label>
+    <label>
+        Коротко, зачем сюда ехать
+        <textarea asp-for="Description"></textarea>
+        <span asp-validation-for="Description"></span>
+    </label>
+    <div class="form-actions">
+        <button class="button" type="submit">Сохранить</button>
+        <a asp-action="Index">Отмена</a>
+    </div>
+</form>
+@{
+    var id = ViewContext.RouteData.Values["id"]?.ToString();
+}
+@if (!string.IsNullOrEmpty(id))
+{
+    <form method="post" asp-action="Delete" asp-route-id="@id" onsubmit="return confirm('Удалить страну?')" style="margin-top: 16px;">
+        <button class="button danger" type="submit">Удалить</button>
+    </form>
+}

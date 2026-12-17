@@ -1,0 +1,44 @@
+@model IReadOnlyList<PaymentResponse>
+<div class="page-head">
+    <div>
+        <p class="kicker">Деньги</p>
+        <h1>Оплаты</h1>
+        <p class="hint">«Оплачен» попадает в кассу. «Ожидает» только резервирует сумму, чтобы две предоплаты не перекрыли долг. «Возврат» уменьшает кассу.</p>
+    </div>
+    <a class="button" asp-action="Create">Добавить</a>
+</div>
+@if (Model.Count == 0)
+{
+    <div class="empty">Оплат пока нет.</div>
+}
+else
+{
+    <div class="table-wrap">
+        <table class="grid">
+            <thead>
+                <tr><th>Когда</th><th>Заявка</th><th>Сумма</th><th>Как</th><th>Статус</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var payment in Model)
+                {
+                    <tr>
+                        <td>@Format.When(payment.PaidAt)</td>
+                        <td>
+                            <a asp-controller="Bookings" asp-action="Edit" asp-route-id="@payment.BookingId">№@payment.BookingId</a><br />
+                            <span class="muted">@payment.ClientName · @payment.TourTitle</span>
+                        </td>
+                        <td>@Format.Money(payment.Amount)</td>
+                        <td>@Format.MethodLabel(payment.Method)</td>
+                        <td><span class="@Format.PayStatusClass(payment.Status)">@Format.PayStatusLabel(payment.Status)</span></td>
+                        <td class="row-actions">
+                            <a asp-action="Edit" asp-route-id="@payment.Id">Изменить</a>
+                            <form method="post" asp-action="Delete" asp-route-id="@payment.Id" onsubmit="return confirm('Удалить оплату?')">
+                                <button class="button danger small" type="submit">Удалить</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

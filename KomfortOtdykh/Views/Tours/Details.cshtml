@@ -1,0 +1,72 @@
+@model TourPageViewModel
+@{
+    var tour = Model.Tour;
+    var closed = tour.StartDate < DateOnly.FromDateTime(DateTime.Today);
+    var full = tour.SeatsLeft <= 0;
+}
+<p class="kicker"><a asp-action="Index" asp-route-country="@tour.CountryCode">@tour.CountryName</a></p>
+<div class="tour-layout">
+    <article>
+        <h1>@tour.Title</h1>
+        <p class="lede">@tour.City · @Format.Range(tour.StartDate, tour.EndDate)</p>
+        <div class="facts">
+            <div><span>Отель</span><strong>@tour.Hotel</strong></div>
+            <div><span>Питание</span><strong>@tour.MealPlan</strong></div>
+            <div><span>Длительность</span><strong>@Format.Nights(tour.StartDate, tour.EndDate)</strong></div>
+            <div><span>Цена за человека</span><strong>@Format.Money(tour.Price)</strong></div>
+            <div><span>Места</span><strong>@Format.SeatsLeft(tour.SeatsLeft) из @tour.SeatsTotal</strong></div>
+            <div><span>Страна</span><strong>@tour.CountryName</strong></div>
+        </div>
+        <p class="prose">@tour.Description</p>
+    </article>
+    <aside class="booking-card">
+        <h2>Заявка</h2>
+        @if (closed)
+        {
+            <p>Набор на этот тур закрыт: дата выезда уже прошла.</p>
+        }
+        else if (full)
+        {
+            <p>Свободных мест нет. Если кто-то отменит поездку, место снова появится на сайте.</p>
+        }
+        else
+        {
+            <p class="muted">В одной заявке до 8 человек. Мы перезвоним, чтобы подтвердить состав.</p>
+            <form class="stack" method="post" asp-action="Book" asp-route-id="@tour.Id">
+                <div asp-validation-summary="ModelOnly" class="alert alert-error" role="alert"></div>
+                <label>
+                    Имя и фамилия
+                    <input asp-for="Form.FullName" autocomplete="name" />
+                    <span asp-validation-for="Form.FullName"></span>
+                </label>
+                <label>
+                    Телефон
+                    <input asp-for="Form.Phone" autocomplete="tel" placeholder="+7 900 000-00-00" />
+                    <span asp-validation-for="Form.Phone"></span>
+                </label>
+                <label>
+                    Почта
+                    <input asp-for="Form.Email" autocomplete="email" />
+                    <span asp-validation-for="Form.Email"></span>
+                </label>
+                <label>
+                    Паспорт, если уже есть
+                    <input asp-for="Form.PassportNumber" />
+                    <span asp-validation-for="Form.PassportNumber"></span>
+                </label>
+                <label>
+                    Сколько человек
+                    <input asp-for="Form.Persons" type="number" min="1" max="8" />
+                    <span asp-validation-for="Form.Persons"></span>
+                </label>
+                <label>
+                    Комментарий
+                    <textarea asp-for="Form.Comment" placeholder="Например, едете с ребёнком или нужен тихий номер"></textarea>
+                    <span asp-validation-for="Form.Comment"></span>
+                </label>
+                <button class="button" type="submit">Оставить заявку</button>
+                <p class="muted">Итого при @Model.Form.Persons чел.: примерно @Format.Money(tour.Price * Math.Max(1, Model.Form.Persons)). Точную сумму зафиксирует офис.</p>
+            </form>
+        }
+    </aside>
+</div>

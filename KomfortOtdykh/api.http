@@ -1,0 +1,28 @@
+@base = http://localhost:5080
+
+### Вход
+POST {{base}}/api/auth/login
+Content-Type: application/json
+
+{
+  "login": "admin",
+  "password": "Admin123!"
+}
+
+### Страны
+GET {{base}}/api/countries
+
+### Открытые туры
+GET {{base}}/api/tours?upcoming=true&published=true
+
+### Заявка с сайта. Подставьте id тура.
+POST {{base}}/api/tours/1/booking-requests
+Content-Type: application/json
+
+{
+  "fullName": "Сорокина Нина",
+  "email": "nina@mail.ru",
+  "phone": "+7 921 000-00-00",
+  "persons": 2,
+  "comment": "Нужен тихий номер"
+}

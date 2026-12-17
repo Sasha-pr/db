@@ -1,0 +1,76 @@
+@model HomeViewModel
+<section class="hero">
+    <div>
+        <p class="kicker">Туристическая компания</p>
+        <h1>Отдых, который не нужно собирать по частям</h1>
+        <p class="lede">На сайте только то, что можно забронировать сейчас: страна, даты, отель и сколько мест ещё свободно. Заявка сразу попадает в офис.</p>
+        <p>
+            <a class="button" asp-controller="Tours" asp-action="Index">Смотреть туры</a>
+        </p>
+        <p class="muted">Открыто @Format.ToursWord(Model.Countries.Sum(c => c.OpenTourCount)) · @Format.Count(Model.Countries.Count, "страна", "страны", "стран")</p>
+    </div>
+    @if (Model.Next is not null)
+    {
+        <aside class="ticket">
+            <div class="ticket-top">
+                <p class="kicker">Ближайший выезд</p>
+                <h2>@Model.Next.Title</h2>
+            </div>
+            <div class="ticket-body">
+                <div class="ticket-row"><span>Куда</span><strong>@Model.Next.City, @Model.Next.CountryName</strong></div>
+                <div class="ticket-row"><span>Даты</span><strong>@Format.Range(Model.Next.StartDate, Model.Next.EndDate)</strong></div>
+                <div class="ticket-row"><span>За человека</span><strong>@Format.Money(Model.Next.Price)</strong></div>
+                <div class="ticket-row"><span>Места</span><strong>@Format.SeatsLeft(Model.Next.SeatsLeft)</strong></div>
+                <a class="button" asp-controller="Tours" asp-action="Details" asp-route-id="@Model.Next.Id">Подробнее</a>
+            </div>
+        </aside>
+    }
+</section>
+
+@if (Model.Countries.Count > 0)
+{
+    <div class="chips" style="margin-top: 28px;">
+        @foreach (var country in Model.Countries)
+        {
+            <a asp-controller="Tours" asp-action="Index" asp-route-country="@country.Code">@country.Name</a>
+        }
+    </div>
+}
+
+<section>
+    <div class="section-head">
+        <h2>Ближайшие выезды</h2>
+        <a asp-controller="Tours" asp-action="Index">Все туры</a>
+    </div>
+    @if (Model.Upcoming.Count == 0)
+    {
+        <div class="empty">Сейчас открытого набора нет. Позвоните в офис — подскажем, что появится следующим.</div>
+    }
+    else
+    {
+        <div class="cards">
+            @foreach (var tour in Model.Upcoming)
+            {
+                <partial name="_TourCard" model="tour" />
+            }
+        </div>
+    }
+</section>
+
+<section class="steps">
+    <h2>Как это устроено</h2>
+    <ol>
+        <li>
+            <strong>Выбираете тур</strong>
+            <span>Страна, город, отель и что входит в цену — на одной карточке.</span>
+        </li>
+        <li>
+            <strong>Оставляете заявку</strong>
+            <span>Имя, телефон и сколько человек едет. Места держатся, пока заявку не отменят.</span>
+        </li>
+        <li>
+            <strong>Офис подтверждает</strong>
+            <span>Оплата отмечается в системе: карта, наличные или перевод.</span>
+        </li>
+    </ol>
+</section>

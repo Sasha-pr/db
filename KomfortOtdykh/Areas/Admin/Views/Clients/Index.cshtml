@@ -1,0 +1,47 @@
+@model ClientListViewModel
+<div class="page-head">
+    <div>
+        <p class="kicker">Люди</p>
+        <h1>Клиенты</h1>
+        <p class="hint">Гость с сайта попадает сюда по почте: если адрес уже есть, новая заявка прикрепится к той же карточке.</p>
+    </div>
+    <a class="button" asp-action="Create">Добавить</a>
+</div>
+<form class="filters" method="get">
+    <input type="search" name="search" value="@Model.Search" placeholder="Имя, почта или телефон" />
+    <button class="button secondary" type="submit">Найти</button>
+</form>
+@if (Model.Clients.Count == 0)
+{
+    <div class="empty">Никого не нашли.</div>
+}
+else
+{
+    <div class="table-wrap">
+        <table class="grid">
+            <thead>
+                <tr><th>Клиент</th><th>Телефон</th><th>Почта</th><th>Заявки</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var client in Model.Clients)
+                {
+                    <tr>
+                        <td>@client.FullName</td>
+                        <td>@client.Phone</td>
+                        <td>@client.Email</td>
+                        <td>@client.BookingCount</td>
+                        <td class="row-actions">
+                            <a asp-action="Edit" asp-route-id="@client.Id">Изменить</a>
+                            @if (client.BookingCount == 0)
+                            {
+                                <form method="post" asp-action="Delete" asp-route-id="@client.Id" onsubmit="return confirm('Удалить клиента?')">
+                                    <button class="button danger small" type="submit">Удалить</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

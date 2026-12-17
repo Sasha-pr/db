@@ -1,0 +1,15 @@
+@model BookingResponse
+<section style="max-width: 680px;">
+    <p class="kicker">Заявка №@Model.Id</p>
+    <h1>Мы записали поездку</h1>
+    <p class="lede">@Model.TourTitle, @Format.Count(Model.Persons, "человек", "человека", "человек"). Офис позвонит на @Model.ClientPhone, чтобы подтвердить места.</p>
+    <div class="ticket">
+        <div class="ticket-body">
+            <div class="ticket-row"><span>Куда</span><strong>@Model.TourTitle, @Model.CountryName</strong></div>
+            <div class="ticket-row"><span>Даты</span><strong>@Format.Range(Model.StartDate, Model.EndDate)</strong></div>
+            <div class="ticket-row"><span>Сумма</span><strong>@Format.Money(Model.TotalPrice)</strong></div>
+            <div class="ticket-row"><span>Статус</span><strong>@Format.StatusLabel(Model.Status)</strong></div>
+        </div>
+    </div>
+    <p><a class="button" asp-action="Index">Другие туры</a></p>
+</section>

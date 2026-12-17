@@ -1,0 +1,140 @@
+@model BookingEditViewModel
+@{
+    var booking = Model.Booking;
+}
+<div class="page-head">
+    <div>
+        <p class="kicker">Заявка №@booking.Id</p>
+        <h1>@booking.ClientName</h1>
+        <p class="hint">@booking.TourTitle · @Format.Range(booking.StartDate, booking.EndDate) · создана @Format.When(booking.CreatedAt)</p>
+    </div>
+    <a asp-action="Index">К списку</a>
+</div>
+<div class="stats">
+    <div class="stat"><b>@Format.Money(booking.TotalPrice)</b><span>стоимость, @Format.Count(booking.Persons, "человек", "человека", "человек")</span></div>
+    <div class="stat"><b>@Format.Money(booking.PaidAmount)</b><span>уже оплачено</span></div>
+    <div class="stat"><b>@Format.Money(booking.Debt)</b><span>остаток, минус значит переплата</span></div>
+    <div class="stat"><b><span class="@Format.StatusClass(booking.Status)">@Format.StatusLabel(booking.Status)</span></b><span>@booking.ClientPhone</span></div>
+</div>
+<div class="admin-grid">
+    <section>
+        <h2>Состав и статус</h2>
+        <form class="form" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-error" role="alert"></div>
+            <label>
+                Статус
+                <select asp-for="Input.Status">
+                    @foreach (BookingStatus status in Enum.GetValues<BookingStatus>())
+                    {
+                        <option value="@status">@Format.StatusLabel(status)</option>
+                    }
+                </select>
+            </label>
+            <label>
+                Сколько человек
+                <input asp-for="Input.Persons" type="number" min="1" max="8" />
+                <span asp-validation-for="Input.Persons"></span>
+            </label>
+            <label>
+                Комментарий
+                <textarea asp-for="Input.Comment"></textarea>
+                <span asp-validation-for="Input.Comment"></span>
+            </label>
+            <p class="muted">Цена за человека остаётся той, что была при создании заявки: @Format.Money(booking.PricePerPerson).</p>
+            <div class="form-actions">
+                <button class="button" type="submit">Сохранить</button>
+            </div>
+        </form>
+        <form method="post" asp-action="Delete" asp-route-id="@booking.Id" onsubmit="return confirm('Удалить заявку? Оплаты нужно убрать раньше.')" style="margin-top: 16px;">
+            <button class="button danger" type="submit">Удалить заявку</button>
+        </form>
+    </section>
+    <section>
+        <h2>Оплаты</h2>
+        @if (Model.Payments.Count == 0)
+        {
+            <div class="empty">Денег по заявке ещё нет.</div>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="grid">
+                    <tbody>
+                        @foreach (var payment in Model.Payments)
+                        {
+                            <tr>
+                                <td>
+                                    @Format.Money(payment.Amount)<br />
+                                    <span class="muted">@Format.MethodLabel(payment.Method) · @Format.When(payment.PaidAt)</span>
+                                    @if (!string.IsNullOrWhiteSpace(payment.Note))
+                                    {
+                                        <br /><span class="muted">@payment.Note</span>
+                                    }
+                                </td>
+                                <td><span class="@Format.PayStatusClass(payment.Status)">@Format.PayStatusLabel(payment.Status)</span></td>
+                                <td class="row-actions">
+                                    @if (payment.Status == PaymentStatus.Pending)
+                                    {
+                                        <form method="post" asp-controller="Payments" asp-action="MarkPaid" asp-route-id="@payment.Id">
+                                            <input type="hidden" name="back" value="booking" />
+                                            <button class="button small" type="submit">Оплачен</button>
+                                        </form>
+                                    }
+                                    <a asp-controller="Payments" asp-action="Edit" asp-route-id="@payment.Id">Изменить</a>
+                                    <form method="post" asp-controller="Payments" asp-action="Delete" asp-route-id="@payment.Id" onsubmit="return confirm('Удалить оплату?')">
+                                        <input type="hidden" name="back" value="booking" />
+                                        <button class="button danger small" type="submit">Удалить</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        @if (booking.Status != BookingStatus.Cancelled)
+        {
+            <form class="form" method="post" asp-controller="Payments" asp-action="Create" style="margin-top: 16px;">
+                <h2>Новая оплата</h2>
+                <input type="hidden" name="back" value="booking" />
+                <input type="hidden" name="Input.BookingId" value="@booking.Id" />
+                <label>
+                    Сумма, ₽
+                    <input name="Input.Amount" type="number" min="0.01" step="0.01" required />
+                </label>
+                <div class="two">
+                    <label>
+                        Способ
+                        <select name="Input.Method">
+                            @foreach (PaymentMethod method in Enum.GetValues<PaymentMethod>())
+                            {
+                                <option value="@method">@Format.MethodLabel(method)</option>
+                            }
+                        </select>
+                    </label>
+                    <label>
+                        Статус
+                        <select name="Input.Status">
+                            @foreach (PaymentStatus status in Enum.GetValues<PaymentStatus>())
+                            {
+                                if (status == PaymentStatus.Paid)
+                                {
+                                    <option value="@status" selected>@Format.PayStatusLabel(status)</option>
+                                }
+                                else
+                                {
+                                    <option value="@status">@Format.PayStatusLabel(status)</option>
+                                }
+                            }
+                        </select>
+                    </label>
+                </div>
+                <label>
+                    Заметка
+                    <input name="Input.Note" maxlength="300" />
+                </label>
+                <button class="button" type="submit">Провести</button>
+            </form>
+        }
+    </section>
+</div>

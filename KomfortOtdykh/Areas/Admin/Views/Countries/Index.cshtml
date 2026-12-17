@@ -1,0 +1,36 @@
+@model IReadOnlyList<CountryResponse>
+<div class="page-head">
+    <div>
+        <p class="kicker">Справочник</p>
+        <h1>Страны</h1>
+        <p class="hint">Тур без страны не создаётся. Страну с турами удалить нельзя.</p>
+    </div>
+    <a class="button" asp-action="Create">Добавить</a>
+</div>
+<div class="table-wrap">
+    <table class="grid">
+        <thead>
+            <tr><th>Код</th><th>Страна</th><th>Туры</th><th>В наборе</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var country in Model)
+            {
+                <tr>
+                    <td>@country.Code</td>
+                    <td>@country.Name</td>
+                    <td>@country.TourCount</td>
+                    <td>@country.OpenTourCount</td>
+                    <td class="row-actions">
+                        <a asp-action="Edit" asp-route-id="@country.Id">Изменить</a>
+                        @if (country.TourCount == 0)
+                        {
+                            <form method="post" asp-action="Delete" asp-route-id="@country.Id" onsubmit="return confirm('Удалить страну?')">
+                                <button class="button danger small" type="submit">Удалить</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,97 @@
+@model TourFormViewModel
+<div class="page-head">
+    <div>
+        <p class="kicker">Тур</p>
+        <h1>@ViewData["Heading"]</h1>
+    </div>
+    <a asp-action="Index">К списку</a>
+</div>
+@if (Model.Countries.Count == 0)
+{
+    <div class="empty">Сначала добавьте хотя бы одну страну.</div>
+}
+else
+{
+    <form class="form" method="post">
+        <div asp-validation-summary="ModelOnly" class="alert alert-error" role="alert"></div>
+        <label>
+            Страна
+            <select asp-for="Input.CountryId" required>
+                <option value="">Выберите</option>
+                @foreach (var country in Model.Countries)
+                {
+                    <option value="@country.Id">@country.Name</option>
+                }
+            </select>
+            <span asp-validation-for="Input.CountryId"></span>
+        </label>
+        <label>
+            Название
+            <input asp-for="Input.Title" />
+            <span asp-validation-for="Input.Title"></span>
+        </label>
+        <div class="two">
+            <label>
+                Город
+                <input asp-for="Input.City" />
+                <span asp-validation-for="Input.City"></span>
+            </label>
+            <label>
+                Отель
+                <input asp-for="Input.Hotel" />
+                <span asp-validation-for="Input.Hotel"></span>
+            </label>
+        </div>
+        <label>
+            Описание
+            <textarea asp-for="Input.Description"></textarea>
+            <span asp-validation-for="Input.Description"></span>
+        </label>
+        <label>
+            Питание
+            <input asp-for="Input.MealPlan" placeholder="Завтраки, всё включено..." />
+            <span asp-validation-for="Input.MealPlan"></span>
+        </label>
+        <div class="two">
+            <label>
+                Начало
+                <input asp-for="Input.StartDate" type="date" required />
+                <span asp-validation-for="Input.StartDate"></span>
+            </label>
+            <label>
+                Окончание
+                <input asp-for="Input.EndDate" type="date" required />
+                <span asp-validation-for="Input.EndDate"></span>
+            </label>
+        </div>
+        <div class="two">
+            <label>
+                Цена за человека, ₽
+                <input asp-for="Input.Price" type="number" min="1" step="1" />
+                <span asp-validation-for="Input.Price"></span>
+            </label>
+            <label>
+                Мест всего
+                <input asp-for="Input.SeatsTotal" type="number" min="1" max="500" />
+                <span asp-validation-for="Input.SeatsTotal"></span>
+            </label>
+        </div>
+        <label class="check">
+            <input asp-for="Input.IsPublished" />
+            <span>Показывать на сайте</span>
+        </label>
+        <div class="form-actions">
+            <button class="button" type="submit">Сохранить</button>
+            <a asp-action="Index">Отмена</a>
+        </div>
+    </form>
+}
+@{
+    var id = ViewContext.RouteData.Values["id"]?.ToString();
+}
+@if (!string.IsNullOrEmpty(id))
+{
+    <form method="post" asp-action="Delete" asp-route-id="@id" onsubmit="return confirm('Удалить тур?')" style="margin-top: 16px;">
+        <button class="button danger" type="submit">Удалить</button>
+    </form>
+}

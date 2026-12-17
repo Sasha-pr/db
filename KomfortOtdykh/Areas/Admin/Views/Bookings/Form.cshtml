@@ -1,0 +1,55 @@
+@model StaffBookingFormViewModel
+<div class="page-head">
+    <div>
+        <p class="kicker">Заявка</p>
+        <h1>Новая заявка</h1>
+        <p class="hint">Офис может завести заявку и на скрытый тур. На сайте такое не предлагается.</p>
+    </div>
+    <a asp-action="Index">К списку</a>
+</div>
+@if (Model.Clients.Count == 0 || Model.Tours.Count == 0)
+{
+    <div class="empty">Нужны и клиент, и тур. Добавьте то, чего не хватает, и вернитесь сюда.</div>
+}
+else
+{
+    <form class="form" method="post" style="max-width: 720px;">
+        <div asp-validation-summary="ModelOnly" class="alert alert-error" role="alert"></div>
+        <label>
+            Клиент
+            <select asp-for="Input.ClientId" required>
+                <option value="">Выберите</option>
+                @foreach (var client in Model.Clients)
+                {
+                    <option value="@client.Id">@client.FullName — @client.Email</option>
+                }
+            </select>
+            <span asp-validation-for="Input.ClientId"></span>
+        </label>
+        <label>
+            Тур
+            <select asp-for="Input.TourId" required>
+                <option value="">Выберите</option>
+                @foreach (var tour in Model.Tours)
+                {
+                    <option value="@tour.Id">@tour.Title — @Format.Range(tour.StartDate, tour.EndDate) — @Format.SeatsLeft(tour.SeatsLeft)</option>
+                }
+            </select>
+            <span asp-validation-for="Input.TourId"></span>
+        </label>
+        <label>
+            Сколько человек
+            <input asp-for="Input.Persons" type="number" min="1" max="8" />
+            <span asp-validation-for="Input.Persons"></span>
+        </label>
+        <label>
+            Комментарий
+            <textarea asp-for="Input.Comment"></textarea>
+            <span asp-validation-for="Input.Comment"></span>
+        </label>
+        <div class="form-actions">
+            <button class="button" type="submit">Создать</button>
+            <a asp-action="Index">Отмена</a>
+        </div>
+    </form>
+}

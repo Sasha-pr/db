@@ -1,0 +1,18 @@
+@{
+    Layout = "_Layout";
+    var code = ViewData["Code"] as int? ?? 404;
+}
+<section class="page">
+    <p class="kicker">@code</p>
+    @if (code == 404)
+    {
+        <h1>Такой страницы нет</h1>
+        <p class="lede">Адрес не совпал ни с туром, ни с разделом. Вернитесь к открытому набору.</p>
+    }
+    else
+    {
+        <h1>Страница не открылась</h1>
+        <p class="lede">Обновите её через минуту или зайдите с главной.</p>
+    }
+    <p><a class="button" asp-controller="Tours" asp-action="Index">К турам</a></p>
+</section>

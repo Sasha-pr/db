@@ -1,0 +1,73 @@
+@model DashboardViewModel
+<div class="page-head">
+    <div>
+        <p class="kicker">Кабинет</p>
+        <h1>Обзор</h1>
+    </div>
+</div>
+        <p class="hint">Места держат заявки со статусом «новая», «подтверждена» и «завершена». Отмена место освобождает. Платёж «ожидает» в кассу не входит.</p>
+<div class="stats">
+    <div class="stat"><b>@Model.CountryCount</b><span>стран</span></div>
+    <div class="stat"><b>@Model.OpenTourCount</b><span>туров в наборе</span></div>
+    <div class="stat"><b>@Model.OpenBookingCount</b><span>заявок в работе</span></div>
+    <div class="stat"><b>@Model.ClientCount</b><span>клиентов</span></div>
+    <div class="stat"><b>@Format.Money(Model.Cash)</b><span>в кассе, с учётом возвратов</span></div>
+    <div class="stat"><b>@Format.Money(Model.Debt)</b><span>ещё не оплачено</span></div>
+</div>
+<div class="admin-grid">
+    <section class="panel">
+        <h2>Последние заявки</h2>
+        @if (Model.Recent.Count == 0)
+        {
+            <div class="empty">Заявок пока нет.</div>
+        }
+        else
+        {
+            <div class="table-wrap" style="border:0;">
+                <table class="grid">
+                    <thead>
+                        <tr><th>№</th><th>Клиент</th><th>Тур</th><th>Статус</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var booking in Model.Recent)
+                        {
+                            <tr>
+                                <td>@booking.Id</td>
+                                <td>@booking.ClientName<br /><span class="muted">@Format.Count(booking.Persons, "человек", "человека", "человек")</span></td>
+                                <td>@booking.TourTitle</td>
+                                <td><span class="@Format.StatusClass(booking.Status)">@Format.StatusLabel(booking.Status)</span></td>
+                                <td><a asp-controller="Bookings" asp-action="Edit" asp-route-id="@booking.Id">Открыть</a></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+    <section class="panel">
+        <h2>Мало мест</h2>
+        @if (Model.FewSeats.Count == 0)
+        {
+            <div class="empty">Ни один открытый тур не упёрся в лимит.</div>
+        }
+        else
+        {
+            <div class="table-wrap" style="border:0;">
+                <table class="grid">
+                    <tbody>
+                        @foreach (var tour in Model.FewSeats)
+                        {
+                            <tr>
+                                <td>
+                                    @tour.Title<br />
+                                    <span class="muted">@Format.Range(tour.StartDate, tour.EndDate)</span>
+                                </td>
+                                <td><span class="pill pill-warn">@Format.SeatsLeft(tour.SeatsLeft)</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</div>
